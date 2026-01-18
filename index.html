@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compte à Rebours - Gestionnaire d'Événements</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(45deg, #00b4db, #0083b0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0d2eb;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-section {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .events-section {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(0, 180, 219, 0.5);
+            color: #00b4db;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #e0f7fa;
+        }
+        
+        input[type="text"],
+        input[type="datetime-local"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            font-size: 1rem;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        input[type="text"]:focus,
+        input[type="datetime-local"]:focus {
+            outline: none;
+            border-color: #00b4db;
+            box-shadow: 0 0 0 3px rgba(0, 180, 219, 0.3);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        input[type="text"]::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .btn {
+            padding: 14px 25px;
+            background: linear-gradient(45deg, #00b4db, #0083b0);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background: linear-gradient(45deg, #0099c7, #006a8e);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-delete {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+        }
+        
+        .btn-delete:hover {
+            background: linear-gradient(45deg, #e03e60, #d4452a);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(45deg, #6c5ce7, #a29bfe);
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(45deg, #5b4fdb, #9189fd);
+        }
+        
+        .error-message {
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+        
+        .success-message {
+            color: #4CAF50;
+            background: rgba(76, 175, 80, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+        
+        .events-list {
+            display: grid;
+            gap: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .event-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .event-card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .event-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .event-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #4fc3f7;
+            word-break: break-word;
+        }
+        
+        .event-date {
+            font-size: 0.9rem;
+            color: #b0bec5;
+            margin-bottom: 10px;
+        }
+        
+        .event-countdown {
+            display: flex;
+            gap: 15px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        
+        .countdown-unit {
+            text-align: center;
+            min-width: 70px;
+        }
+        
+        .countdown-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: block;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        .countdown-label {
+            font-size: 0.8rem;
+            color: #b0bec5;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .event-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .delete-btn {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        
+        .delete-btn:hover {
+            background: rgba(255, 107, 107, 0.3);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #b0bec5;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .empty-state p {
+            font-size: 1.1rem;
+        }
+        
+        .event-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .status-upcoming {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+        }
+        
+        .status-ongoing {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-expired {
+            background: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+        
+        .expired-event {
+            opacity: 0.7;
+            filter: grayscale(0.3);
+        }
+        
+        .expired-event .event-name {
+            color: #78909c;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #00b4db;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #b0bec5;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 180, 219, 0.5);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 180, 219, 0.7);
+        }
+        
+        .instructions {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #b0bec5;
+        }
+        
+        .instructions h4 {
+            color: #4fc3f7;
+            margin-bottom: 8px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 5px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-clock"></i> Gestionnaire de Compte à Rebours</h1>
+            <p class="subtitle">Créez, sauvegardez et gérez vos événements - Toujours disponible</p>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number" id="totalEvents">0</div>
+                <div class="stat-label">Événements</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="activeEvents">0</div>
+                <div class="stat-label">Actifs</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="expiredEvents">0</div>
+                <div class="stat-label">Terminés</div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="input-section">
+                <h2 class="section-title"><i class="fas fa-plus-circle"></i> Nouvel Événement</h2>
+                
+                <form id="eventForm">
+                    <div class="form-group">
+                        <label for="eventName"><i class="fas fa-calendar-alt"></i> Nom de l'événement</label>
+                        <input type="text" id="eventName" placeholder="Ex: Anniversaire, Mariage, Vacances..." required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="eventDate"><i class="fas fa-calendar-day"></i> Date et heure</label>
+                        <input type="datetime-local" id="eventDate" required>
+                    </div>
+                    
+                    <button type="submit" class="btn">
+                        <i class="fas fa-save"></i> Enregistrer l'événement
+                    </button>
+                    
+                    <div id="errorMessage" class="error-message"></div>
+                    <div id="successMessage" class="success-message"></div>
+                </form>
+                
+                <div class="instructions">
+                    <h4><i class="fas fa-info-circle"></i> Comment ça marche</h4>
+                    <ul>
+                        <li>Entrez le nom et la date de votre événement</li>
+                        <li>Les événements sont automatiquement sauvegardés</li>
+                        <li>Ils restent visibles même après fermeture du navigateur</li>
+                        <li>Cliquez sur "Supprimer" pour enlever un événement</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="events-section">
+                <h2 class="section-title"><i class="fas fa-list"></i> Mes Événements</h2>
+                
+                <div class="events-list" id="eventsList">
+                    <!-- Les événements seront insérés ici dynamiquement -->
+                </div>
+                
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <i class="fas fa-calendar-plus"></i>
+                    <p>Aucun événement pour le moment. Créez votre premier compte à rebours !</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Clé de stockage LocalStorage
+        const STORAGE_KEY = 'countdownEvents';
+        
+        // Initialiser les événements depuis le stockage local
+        let events = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        
+        // Définir la date minimale à aujourd'hui
+        const today = new Date();
+        document.getElementById('eventDate').min = today.toISOString().slice(0, 16);
+        
+        // Charger les événements au démarrage
+        document.addEventListener('DOMContentLoaded', function() {
+            loadEvents();
+            updateStats();
+            
+            // Mettre à jour tous les comptes à rebours chaque seconde
+            setInterval(() => {
+                updateAllCountdowns();
+            }, 1000);
+        });
+        
+        // Gestion du formulaire
+        document.getElementById('eventForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const eventName = document.getElementById('eventName').value.trim();
+            const eventDate = document.getElementById('eventDate').value;
+            
+            // Validation
+            if (!eventName || !eventDate) {
+                showMessage('error', 'Veuillez remplir tous les champs');
+                return;
+            }
+            
+            const selectedDate = new Date(eventDate);
+            const now = new Date();
+            
+            if (selectedDate <= now) {
+                showMessage('error', 'Veuillez sélectionner une date future');
+                return;
+            }
+            
+            // Créer l'événement
+            const event = {
+                id: Date.now().toString(), // ID unique
+                name: eventName,
+                date: selectedDate.toISOString(),
+                created: new Date().toISOString()
+            };
+            
+            // Ajouter à la liste
+            events.push(event);
+            
+            // Sauvegarder
+            saveEvents();
+            
+            // Recharger l'affichage
+            loadEvents();
+            
+            // Réinitialiser le formulaire
+            document.getElementById('eventForm').reset();
+            
+            // Afficher un message de succès
+            showMessage('success', 'Événement enregistré avec succès !');
+            
+            // Mettre à jour les statistiques
+            updateStats();
+        });
+        
+        // Fonction pour charger les événements
+        function loadEvents() {
+            const eventsList = document.getElementById('eventsList');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (events.length === 0) {
+                eventsList.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            // Trier les événements par date (du plus proche au plus lointain)
+            events.sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            // Générer le HTML pour chaque événement
+            eventsList.innerHTML = events.map(event => {
+                const eventDate = new Date(event.date);
+                const now = new Date();
+                const timeRemaining = eventDate - now;
+                const isExpired = timeRemaining <= 0;
+                
+                let statusClass = 'status-upcoming';
+                let statusText = 'À VENIR';
+                
+                if (isExpired) {
+                    statusClass = 'status-expired';
+                    statusText = 'TERMINÉ';
+                } else if (timeRemaining < 24 * 60 * 60 * 1000) { // Moins de 24h
+                    statusClass = 'status-ongoing';
+                    statusText = 'BIENTÔT';
+                }
+                
+                const formattedDate = eventDate.toLocaleString('fr-FR', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                // Calcul initial du compte à rebours
+                const { days, hours, minutes, seconds } = calculateTimeRemaining(eventDate);
+                
+                return `
+                    <div class="event-card ${isExpired ? 'expired-event' : ''}" data-id="${event.id}">
+                        <div class="event-header">
+                            <div class="event-name">${event.name}</div>
+                            <div class="event-status ${statusClass}">${statusText}</div>
+                        </div>
+                        
+                        <div class="event-date">
+                            <i class="far fa-calendar"></i> ${formattedDate}
+                        </div>
+                        
+                        ${!isExpired ? `
+                        <div class="event-countdown">
+                            <div class="countdown-unit">
+                                <span class="countdown-number days-${event.id}">${days}</span>
+                                <span class="countdown-label">Jours</span>
+                            </div>
+                            <div class="countdown-unit">
+                                <span class="countdown-number hours-${event.id}">${hours}</span>
+                                <span class="countdown-label">Heures</span>
+                            </div>
+                            <div class="countdown-unit">
+                                <span class="countdown-number minutes-${event.id}">${minutes}</span>
+                                <span class="countdown-label">Minutes</span>
+                            </div>
+                            <div class="countdown-unit">
+                                <span class="countdown-number seconds-${event.id}">${seconds}</span>
+                                <span class="countdown-label">Secondes</span>
+                            </div>
+                        </div>
+                        ` : `
+                        <div style="text-align: center; padding: 20px; color: #f44336; font-weight: bold;">
+                            <i class="fas fa-hourglass-end"></i> Événement terminé
+                        </div>
+                        `}
+                        
+                        <div class="event-actions">
+                            <button class="delete-btn" onclick="deleteEvent('${event.id}')">
+                                <i class="fas fa-trash"></i> Supprimer
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Mettre à jour les comptes à rebours immédiatement
+            updateAllCountdowns();
+        }
+        
+        // Fonction pour calculer le temps restant
+        function calculateTimeRemaining(eventDate) {
+            const now = new Date();
+            const timeRemaining = new Date(eventDate) - now;
+            
+            if (timeRemaining <= 0) {
+                return { days: 0, hours: 0, minutes: 0, seconds: 0 };
+            }
+            
+            const days = Math.floor(timeRemaining / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((timeRemaining % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeRemaining % (1000 * 60)) / 1000);
+            
+            return {
+                days: days.toString().padStart(2, '0'),
+                hours: hours.toString().padStart(2, '0'),
+                minutes: minutes.toString().padStart(2, '0'),
+                seconds: seconds.toString().padStart(2, '0')
+            };
+        }
+        
+        // Fonction pour mettre à jour tous les comptes à rebours
+        function updateAllCountdowns() {
+            events.forEach(event => {
+                const eventDate = new Date(event.date);
+                const now = new Date();
+                const timeRemaining = eventDate - now;
+                
+                if (timeRemaining > 0) {
+                    const { days, hours, minutes, seconds } = calculateTimeRemaining(eventDate);
+                    
+                    // Mettre à jour les éléments DOM
+                    const dayElement = document.querySelector(`.days-${event.id}`);
+                    const hourElement = document.querySelector(`.hours-${event.id}`);
+                    const minuteElement = document.querySelector(`.minutes-${event.id}`);
+                    const secondElement = document.querySelector(`.seconds-${event.id}`);
+                    
+                    if (dayElement) dayElement.textContent = days;
+                    if (hourElement) hourElement.textContent = hours;
+                    if (minuteElement) minuteElement.textContent = minutes;
+                    if (secondElement) secondElement.textContent = seconds;
+                    
+                    // Mettre à jour le statut si nécessaire (moins de 24h)
+                    const statusElement = document.querySelector(`[data-id="${event.id}"] .event-status`);
+                    if (statusElement) {
+                        if (timeRemaining < 24 * 60 * 60 * 1000 && timeRemaining > 0) {
+                            statusElement.className = 'event-status status-ongoing';
+                            statusElement.textContent = 'BIENTÔT';
+                        }
+                    }
+                } else if (timeRemaining <= 0) {
+                    // Événement expiré
+                    const eventCard = document.querySelector(`[data-id="${event.id}"]`);
+                    if (eventCard && !eventCard.classList.contains('expired-event')) {
+                        loadEvents(); // Recharger pour mettre à jour l'affichage
+                    }
+                }
+            });
+            
+            updateStats();
+        }
+        
+        // Fonction pour supprimer un événement
+        function deleteEvent(eventId) {
+            if (confirm('Voulez-vous vraiment supprimer cet événement ?')) {
+                events = events.filter(event => event.id !== eventId);
+                saveEvents();
+                loadEvents();
+                showMessage('success', 'Événement supprimé avec succès');
+                updateStats();
+            }
+        }
+        
+        // Fonction pour sauvegarder les événements
+        function saveEvents() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+        }
+        
+        // Fonction pour afficher des messages
+        function showMessage(type, text) {
+            const errorDiv = document.getElementById('errorMessage');
+            const successDiv = document.getElementById('successMessage');
+            
+            if (type === 'error') {
+                errorDiv.textContent = text;
+                errorDiv.style.display = 'block';
+                successDiv.style.display = 'none';
+                
+                // Cacher après 5 secondes
+                setTimeout(() => {
+                    errorDiv.style.display = 'none';
+                }, 5000);
+            } else {
+                successDiv.textContent = text;
+                successDiv.style.display = 'block';
+                errorDiv.style.display = 'none';
+                
+                // Cacher après 3 secondes
+                setTimeout(() => {
+                    successDiv.style.display = 'none';
+                }, 3000);
+            }
+        }
+        
+        // Fonction pour mettre à jour les statistiques
+        function updateStats() {
+            const now = new Date();
+            
+            const activeEvents = events.filter(event => {
+                return new Date(event.date) > now;
+            }).length;
+            
+            const expiredEvents = events.filter(event => {
+                return new Date(event.date) <= now;
+            }).length;
+            
+            document.getElementById('totalEvents').textContent = events.length;
+            document.getElementById('activeEvents').textContent = activeEvents;
+            document.getElementById('expiredEvents').textContent = expiredEvents;
+        }
+        
+        // Fonction pour exporter les événements (optionnel)
+        function exportEvents() {
+            const dataStr = JSON.stringify(events, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = 'compte-a-rebours-events.json';
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+        
+        // Fonction pour importer des événements (optionnel)
+        function importEvents(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedEvents = JSON.parse(e.target.result);
+                    events = [...events, ...importedEvents];
+                    saveEvents();
+                    loadEvents();
+                    showMessage('success', 'Événements importés avec succès !');
+                    updateStats();
+                } catch (error) {
+                    showMessage('error', 'Erreur lors de l\'import du fichier');
+                }
+            };
+            reader.readAsText(file);
+        }
+        
+        // Ajouter des raccourcis clavier
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+S pour sauvegarder le formulaire
+            if (e.ctrlKey && e.key === 's') {
+                e.preventDefault();
+                document.getElementById('eventForm').dispatchEvent(new Event('submit'));
+            }
+            
+            // Echap pour effacer le formulaire
+            if (e.key === 'Escape') {
+                document.getElementById('eventForm').reset();
+            }
+        });
+        
+        // Afficher un événement d'exemple si aucun événement n'existe
+        if (events.length === 0) {
+            const exampleDate = new Date();
+            exampleDate.setDate(exampleDate.getDate() + 30);
+            exampleDate.setHours(18, 0, 0, 0);
+            
+            events.push({
+                id: 'example1',
+                name: 'Exemple : Noël',
+                date: exampleDate.toISOString(),
+                created: new Date().toISOString()
+            });
+            
+            saveEvents();
+            loadEvents();
+        }
+    </script>
+</body>
+</html>
